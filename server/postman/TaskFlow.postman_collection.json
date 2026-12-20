@@ -1,0 +1,54 @@
+{
+  "info": {
+    "_postman_id": "a72c2e94-eeb9-4a81-83e4-913072d38e47",
+    "name": "TaskFlow API v1",
+    "description": "Pruebas de API, incluidos errores de validación y recursos inexistentes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1/tasks" },
+    { "key": "taskId", "value": "id-de-tarea-existente" },
+    { "key": "missingId", "value": "id-inexistente" }
+  ],
+  "item": [
+    {
+      "name": "Listar tareas",
+      "request": { "method": "GET", "url": "{{baseUrl}}" }
+    },
+    {
+      "name": "Crear tarea",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"text\":\"Preparar demo\",\"priority\":\"high\"}" },
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "Error intencionado - crear sin título",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"priority\":\"high\"}" },
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "Error intencionado - borrar ID inexistente",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/{{missingId}}" }
+    },
+    {
+      "name": "Editar / completar tarea",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"done\":true}" },
+        "url": "{{baseUrl}}/{{taskId}}"
+      }
+    },
+    {
+      "name": "Eliminar tarea",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/{{taskId}}" }
+    }
+  ]
+}

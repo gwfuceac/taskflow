@@ -231,6 +231,25 @@ button:active {
   font-size: 0.85rem;
 }
 
+.network-status {
+  min-height: 1.5rem;
+  margin: 0 0 10px;
+  color: var(--c-text-soft);
+  font-size: 0.9rem;
+}
+
+.network-status.is-loading {
+  color: var(--c-primary);
+}
+
+.network-status.is-success {
+  color: var(--c-success);
+}
+
+.network-status.is-error {
+  color: var(--c-danger);
+}
+
 /* ===== Lista de tareas ===== */
 ul#task-list {
   list-style: none;

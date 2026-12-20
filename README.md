@@ -1,98 +1,131 @@
-✅ TaskFlow
-Gestor de tareas con persistencia local, filtros, estadísticas y prioridades
+# TaskFlow
 
-Construido con HTML, CSS y JavaScript puro — sin frameworks ni dependencias.
+TaskFlow es una aplicación de gestión de tareas hecha con HTML, CSS y JavaScript vanilla. El navegador consume una API REST en Express; el estado de las tareas se conserva en memoria en el servidor y no utiliza `LocalStorage`.
 
-Ver demo · Reportar un issue
+## Funcionalidades
 
-📋 Tabla de contenidos
-Sobre el proyecto
-Características
-Tecnologías utilizadas
-Estructura del proyecto
-Instalación y uso local
-Despliegue en Vercel
-Accesibilidad
-Decisiones técnicas
-Roadmap
-Autoría
-🎯 Sobre el proyecto
-TaskFlow es una aplicación de gestión de tareas (to-do app) que permite crear, completar, editar, eliminar, filtrar y reordenar tareas. Los datos se almacenan en el navegador mediante LocalStorage, por lo que las tareas persisten entre sesiones sin necesidad de backend ni base de datos.
+- Crear, editar, completar y eliminar tareas.
+- Reordenar tareas mediante drag & drop y borrar las completadas.
+- Filtrar tareas y consultar estadísticas de progreso.
+- Mostrar estados de carga, éxito y error cuando el cliente se comunica con la API.
+- Validar las entradas y responder con códigos HTTP semánticos.
 
-El proyecto fue desarrollado como ejercicio práctico para afianzar el flujo completo de desarrollo front-end: planificación, maquetación semántica, diseño responsive con variables CSS, lógica con JavaScript vanilla, persistencia de datos, accesibilidad y despliegue continuo.
+## Arquitectura
 
-✨ Características
-Funcionalidad	Descripción
-➕ Crear tareas	Formulario con validación, límite de 120 caracteres y selección de prioridad (alta / media / baja)
-✔️ Completar tareas	Checkbox accesible; las completadas se muestran tachadas
-✏️ Editar en línea	Edición directa sobre la tarjeta con Enter para confirmar y Escape para cancelar
-🗑️ Eliminar tareas	Botón por tarea con animación de salida, y acción global «limpiar completadas»
-🔍 Filtros	Ver todas, pendientes o completadas; el filtro activo se recuerda entre sesiones
-📊 Estadísticas	Total, pendientes, completadas y barra de progreso — actualizadas en tiempo real
-🔺 Prioridades	Cada tarea muestra una insignia de prioridad codificada por color
-↕️ Drag & drop	Reordena tareas arrastrándolas (también funciona en táctil)
-💾 Persistencia	Guardado automático en LocalStorage con control de errores
-🌓 Modo oscuro	Se adapta automáticamente a la preferencia del sistema (prefers-color-scheme)
-📱 Responsive	Diseño con Flexbox/Grid y media queries; el panel de estadísticas pasa arriba en móvil
-🛠 Tecnologías utilizadas
-HTML5 CSS3 JavaScript LocalStorage Vercel
-
-HTML5 semántico — header, form, aside, ul, etiquetas label asociadas
-CSS3 moderno — variables personalizadas, Flexbox, Grid, media queries, animaciones y estados hover/focus-visible
-JavaScript (ES6+, vanilla) — manipulación del DOM, delegación de eventos, módulo IIFE, crypto.randomUUID()
-Web Storage API — persistencia con localStorage (JSON serializado)
-📁 Estructura del proyecto
+```text
 taskflow/
-├── index.html      # Estructura semántica + estilos + lógica (app autocontenida)
-├── README.md       # Este archivo
-└── .gitignore      # Exclusiones de Git
-💡 El código está deliberadamente en un único archivo para maximizar la portabilidad. Una evolución natural sería separar styles.css y app.js (ver Roadmap).
+├── index.html                 # Estructura y carga del cliente
+├── style.css                  # Diseño responsive y estados de red
+├── script.js                  # Estado de UI, render e interacciones
+├── src/api/client.js          # Cliente fetch; único punto de acceso HTTP
+├── server/
+│   ├── .env.example           # Plantilla de configuración local
+│   ├── package.json           # Dependencias y comandos del API
+│   ├── postman/               # Colección de pruebas de red
+│   ├── src/
+│   │   ├── config/env.js      # Carga y validación del entorno
+│   │   ├── controllers/       # Validación HTTP y respuestas
+│   │   ├── routes/            # Mapeo de rutas a controladores
+│   │   ├── services/          # Reglas del dominio y almacenamiento en memoria
+│   │   └── index.js           # Middlewares, montaje y arranque de Express
+│   └── test/                  # Pruebas de integración HTTP con node:test
+└── docs/backend-api.md        # Referencia de herramientas y decisiones
+```
 
-🚀 Instalación y uso local
-# 1. Clona el repositorio
-git clone https://github.com/gwfuceac/taskflow.git
-cd taskflow
+La API devuelve tareas con el formato `{ "id", "text", "priority", "done", "createdAt" }`. Los datos viven en un array de memoria: se pierden al reiniciar el proceso y no se comparten entre instancias. Esta persistencia simulada es intencional para el laboratorio.
 
-# 2. Ábrelo en tu navegador
-# Opción A: doble clic en index.html
-# Opción B: sirve la carpeta (recomendado)
-npx serve .
-No requiere instalación de dependencias ni pasos de build.
+## Requisitos y puesta en marcha
 
-▲ Despliegue en Vercel
-Sube el repositorio a GitHub (git remote add origin … y git push -u origin main).
-Entra en vercel.com e inicia sesión con GitHub.
-Pulsa «Add New → Project» y selecciona el repositorio.
-Vercel detecta automáticamente un sitio estático: no configures framework ni build.
-Pulsa Deploy. Cada push a la rama principal generará un nuevo despliegue automático.
-♿ Accesibilidad
-Navegación completa por teclado: anillo de foco visible (focus-visible) en todos los controles interactivos.
-Atajo de teclado / para saltar al formulario desde cualquier punto de la página.
-Etiquetas aria-label descriptivas en checkbox, botones de editar/eliminar/arrastrar (incluyen el texto de la tarea para lectores de pantalla).
-Botones de filtro con aria-pressed que refleja el filtro activo.
-Región aria-live para el contador de tareas y aria-label en la barra de progreso.
-Contraste de color cuidado tanto en tema claro como oscuro.
-🧠 Decisiones técnicas
-¿Por qué vanilla JS? El objetivo pedagógico era dominar la manipulación del DOM y la gestión de estado sin la capa de abstracción de un framework. El estado vive en un único array tasks y toda la UI se deriva de él mediante un patrón state → render sencillo.
+Se necesita Node.js 18 o posterior y npm.
 
-¿Por qué LocalStorage? Es sincrónico, universal y suficiente para datos personales de bajo volumen (~5 MB). El código encapsula la lectura/escritura en funciones con try/catch para degradar con elegancia (por ejemplo, en modo incógnito o con la cuota llena) sin romper la app.
+1. Copia la plantilla y configura el puerto:
 
-IDs únicos: se generan con crypto.randomUUID() cuando está disponible, con un fallback determinista (timestamp + aleatorio) para entornos antiguos.
+   ```sh
+   cd server
+   cp .env.example .env
+   ```
 
-Seguridad del renderizado: el texto introducido por el usuario siempre pasa por una función de escapado (esc()) antes de inyectarse en el HTML, evitando XSS.
+   En Windows PowerShell, usa `Copy-Item .env.example .env`. El archivo local `server/.env` está excluido por Git.
 
-Drag & drop: se usa la API nativa de HTML5 (draggable + eventos dragstart/dragover/drop) sobre una representación visual fija (⠿), lo que permite arrastrar desde el asa sin interferir con los demás controles y funciona en pantallas táctiles gracias a touch-action: none.
+2. Instala las dependencias e inicia el API:
 
-🗺 Roadmap
- Separar el código en styles.css y app.js (separación de responsabilidades)
- Migrar el diseño a Tailwind CSS
- Fechas de vencimiento y ordenación por fecha o prioridad
- Exportar/importar tareas en JSON
- Sincronización multi-dispositivo (IndexedDB + backend opcional)
- Tests unitarios de la lógica de estado con Vitest
-👤 Autoría
-Desarrollado por @gwfuceac
+   ```sh
+   npm install
+   npm run dev
+   ```
 
-Licencia: MIT
+   El servidor queda disponible en `http://localhost:3000`. `npm start` inicia el proceso sin Nodemon.
 
-Hecho con ❤️, HTML y JavaScript puro
+3. En otra terminal, desde la raíz del repositorio, sirve los archivos estáticos:
+
+   ```sh
+   npx serve .
+   ```
+
+   Abre la URL que indique `serve`. El cliente usa `http://localhost:3000/api/v1/tasks`; por tanto, el API debe estar iniciado para cargar o modificar tareas. Si se detiene, la interfaz presenta el error de conexión y conserva la página sin inventar datos.
+
+## API REST
+
+Base URL: `http://localhost:3000/api/v1/tasks`
+
+| Método | Ruta | Uso | Respuesta satisfactoria |
+|---|---|---|---|
+| `GET` | `/` | Obtener todas las tareas | `200` y array JSON |
+| `POST` | `/` | Crear una tarea | `201` y la tarea creada |
+| `PATCH` | `/:id` | Cambiar `text`, `priority` o `done` | `200` y la tarea actualizada |
+| `PUT` | `/order` | Guardar el orden completo de las tareas | `200` y array ordenado |
+| `DELETE` | `/completed` | Borrar las tareas completadas | `204` |
+| `DELETE` | `/:id` | Borrar una tarea | `204` |
+
+Ejemplo de creación:
+
+```sh
+curl -X POST http://localhost:3000/api/v1/tasks \
+  -H "Content-Type: application/json" \
+  -d "{\"text\":\"Preparar demo\",\"priority\":\"high\"}"
+```
+
+`text` es obligatorio, debe contener caracteres distintos de espacios y no superar 120 caracteres. `priority` acepta `high`, `medium` o `low`; si se omite, se usa `medium`. La API responde `400` ante datos inválidos. La modificación solo admite los campos `text`, `priority` y `done`; el endpoint de orden requiere todos los IDs actuales, sin repeticiones ni desconocidos.
+
+Ejemplos de respuestas de error:
+
+```json
+// POST sin texto, HTTP 400
+{ "error": "La tarea requiere un texto de hasta 120 caracteres y una prioridad válida" }
+
+// DELETE de un ID inexistente, HTTP 404
+{ "error": "Tarea no encontrada" }
+```
+
+Los errores no esperados se registran en el servidor y responden `500` con `{ "error": "Error interno del servidor" }`, sin exponer trazas al cliente.
+
+## Pruebas
+
+Desde `server/`, ejecuta:
+
+```sh
+npm test
+```
+
+Las pruebas levantan un servidor HTTP en un puerto efímero y comprueban `GET`, validación de `POST`, edición/completado, reordenamiento, borrado correcto y `DELETE` de un ID inexistente. No requieren una base de datos ni un puerto fijo.
+
+Para probar la API manualmente, importa [`server/postman/TaskFlow.postman_collection.json`](server/postman/TaskFlow.postman_collection.json) en Postman. Incluye una creación válida, un `POST` intencionalmente inválido sin texto y un `DELETE` para un ID inexistente; este último demuestra la respuesta `404`. También documenta edición/completado y borrado válido.
+
+## Middlewares y flujo de petición
+
+Express procesa las peticiones en el orden declarado en `server/src/index.js`:
+
+1. `cors()` permite que el frontend estático en otro origen acceda al API.
+2. `express.json()` convierte cuerpos JSON en `req.body`.
+3. `/api/v1/tasks` delega cada verbo y ruta al router de tareas.
+4. El middleware final de cuatro argumentos centraliza los errores: traduce `NOT_FOUND` a `404`, rechaza JSON mal formado y órdenes inválidos como `400`, y registra fallos inesperados con `console.error` antes de responder `500` genérico.
+
+Los controladores validan la entrada y traducen HTTP; los servicios contienen la lógica y mutan el array en memoria. El cliente concentra `fetch` y la interpretación de errores en `src/api/client.js`; `script.js` representa los estados de carga, éxito y fallo sin acceder directamente a almacenamiento local.
+
+## Herramientas relacionadas
+
+Consulta [`docs/backend-api.md`](docs/backend-api.md) para una introducción a Axios, Postman, Sentry y Swagger/OpenAPI, y cuándo son útiles en un proyecto de API.
+
+## Licencia
+
+MIT

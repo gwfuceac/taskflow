@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="TaskFlow — Gestor de tareas con persistencia local, filtros, estadísticas y prioridades.">
+  <meta name="description" content="TaskFlow — Gestor de tareas conectado a una API REST, con filtros, estadísticas y prioridades.">
   <title>TaskFlow · Gestor de tareas</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
       <div class="logo" aria-hidden="true">TF</div>
       <div>
         <h1>TaskFlow</h1>
-        <p>Organiza tu día · tus tareas se guardan automáticamente</p>
+        <p>Organiza tu día · sincronizado con la API de TaskFlow</p>
       </div>
     </header>
 
@@ -58,6 +58,8 @@
           <span class="filter-count" id="filter-count" aria-live="polite"></span>
         </div>
 
+        <p id="network-status" class="network-status" role="status" aria-live="polite"></p>
+
         <!-- Lista de tareas: se renderiza dinámicamente -->
         <ul id="task-list" aria-label="Lista de tareas"></ul>
         <div id="empty-state" class="empty-state panel" hidden>
@@ -85,10 +87,11 @@
     </div>
 
     <footer>
-      TaskFlow · Datos guardados en tu navegador (LocalStorage) · Hecho con HTML, CSS y JavaScript puro
+      TaskFlow · Tareas gestionadas por la API REST · Hecho con HTML, CSS y JavaScript puro
     </footer>
   </div>
 
+  <script src="src/api/client.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
