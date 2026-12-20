@@ -14,13 +14,14 @@ TaskFlow es una aplicación de gestión de tareas hecha con HTML, CSS y JavaScri
 
 ```text
 taskflow/
-├── index.html                 # Estructura y carga del cliente
-├── style.css                  # Diseño responsive y estados de red
-├── script.js                  # Estado de UI, render e interacciones
-├── src/api/client.js          # Cliente fetch; único punto de acceso HTTP
 ├── server/
 │   ├── .env.example           # Plantilla de configuración local
 │   ├── package.json           # Dependencias y comandos del API
+│   ├── public/                 # Frontend estático servido en la raíz
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   ├── script.js
+│   │   └── src/api/client.js   # Cliente fetch; único punto de acceso HTTP
 │   ├── postman/               # Colección de pruebas de red
 │   ├── src/
 │   │   ├── config/env.js      # Carga y validación del entorno
@@ -47,22 +48,22 @@ Se necesita Node.js 18 o posterior y npm.
 
    En Windows PowerShell, usa `Copy-Item .env.example .env`. El archivo local `server/.env` está excluido por Git.
 
-2. Instala las dependencias e inicia el API:
+2. Instala las dependencias e inicia la aplicación:
 
    ```sh
    npm install
    npm run dev
    ```
 
-   El servidor queda disponible en `http://localhost:3000`. `npm start` inicia el proceso sin Nodemon.
+   El servidor sirve la interfaz y el API desde `http://localhost:3000`. `npm start` inicia el proceso sin Nodemon.
 
-3. En otra terminal, desde la raíz del repositorio, sirve los archivos estáticos:
+La página raíz carga el frontend estático y `/api/tasks` expone el API. No hace falta iniciar un servidor estático adicional.
 
-   ```sh
-   npx serve .
-   ```
+## Despliegue en Vercel
 
-   Abre la URL que indique `serve`. El cliente usa `http://localhost:3000/api/tasks`; por tanto, el API debe estar iniciado para cargar o modificar tareas. Si se detiene, la interfaz presenta el error de conexión y conserva la página sin inventar datos.
+Configura el **Root Directory** del proyecto como `server`, que contiene `package.json`, `src/index.js` y la carpeta estática `public/`. En **Settings → Environment Variables**, define `PORT=3000` para Production y Preview, y vuelve a desplegar. Vercel sirve `public/index.html` en `/` y el cliente usa automáticamente el mismo origen para llamar a `/api/tasks`. La variable local `server/.env` no se sube a Vercel.
+
+Para una web estática en otro origen, establece `window.TASKFLOW_API_URL` antes de cargar `src/api/client.js` con la URL base completa del API, por ejemplo `https://api.ejemplo.com/api/tasks`.
 
 ## API REST
 
@@ -107,7 +108,7 @@ Desde `server/`, ejecuta:
 npm test
 ```
 
-Las pruebas levantan un servidor HTTP en un puerto efímero y comprueban `GET`, validación de `POST`, edición/completado, reordenamiento, borrado correcto y `DELETE` de un ID inexistente. No requieren una base de datos ni un puerto fijo.
+Las pruebas levantan un servidor HTTP en un puerto efímero y comprueban el frontend en `/`, la entrega de su cliente de API, `GET`, validación de `POST`, edición/completado, reordenamiento, borrado correcto y `DELETE` de un ID inexistente. No requieren una base de datos ni un puerto fijo.
 
 Para probar la API manualmente, importa [`server/postman/TaskFlow.postman_collection.json`](server/postman/TaskFlow.postman_collection.json) en Postman. Incluye una creación válida, un `POST` intencionalmente inválido sin texto y un `DELETE` para un ID inexistente; este último demuestra la respuesta `404`. También documenta edición/completado y borrado válido.
 
@@ -115,12 +116,12 @@ Para probar la API manualmente, importa [`server/postman/TaskFlow.postman_collec
 
 Express procesa las peticiones en el orden declarado en `server/src/index.js`:
 
-1. `cors()` permite que el frontend estático en otro origen acceda al API.
+1. `cors()` permite que un frontend estático en otro origen acceda al API.
 2. `express.json()` convierte cuerpos JSON en `req.body`.
 3. `/api/tasks` delega cada verbo y ruta al router de tareas.
 4. El middleware final de cuatro argumentos centraliza los errores: traduce `NOT_FOUND` a `404`, rechaza JSON mal formado y órdenes inválidos como `400`, y registra fallos inesperados con `console.error` antes de responder `500` genérico.
 
-Los controladores validan la entrada y traducen HTTP; los servicios contienen la lógica y mutan el array en memoria. El cliente concentra `fetch` y la interpretación de errores en `src/api/client.js`; `script.js` representa los estados de carga, éxito y fallo sin acceder directamente a almacenamiento local.
+Los controladores validan la entrada y traducen HTTP; los servicios contienen la lógica y mutan el array en memoria. El cliente concentra `fetch` y la interpretación de errores en `server/public/src/api/client.js`; `script.js` representa los estados de carga, éxito y fallo sin acceder directamente a almacenamiento local.
 
 ## Herramientas relacionadas
 

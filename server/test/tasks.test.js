@@ -27,6 +27,17 @@ test("GET returns the current tasks", async () => {
   assert.deepEqual(await response.json(), []);
 });
 
+test("GET / serves the TaskFlow UI and its API client asset", async () => {
+  const page = await fetch(new URL("/", baseUrl));
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("content-type"), /text\/html/);
+  assert.match(await page.text(), /TaskFlow/);
+
+  const client = await fetch(new URL("/src/api/client.js", baseUrl));
+  assert.equal(client.status, 200);
+  assert.match(await client.text(), /api\/tasks/);
+});
+
 test("POST validates the task and creates it with HTTP 201", async () => {
   const invalid = await fetch(baseUrl, {
     method: "POST",

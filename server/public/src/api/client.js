@@ -1,7 +1,11 @@
 (() => {
   "use strict";
 
-  const baseUrl = window.TASKFLOW_API_URL || "http://localhost:3000/api/tasks";
+  const isLocalFrontend = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const baseUrl = window.TASKFLOW_API_URL ||
+    (isLocalFrontend
+      ? "http://localhost:3000/api/tasks"
+      : `${window.location.origin}/api/tasks`);
 
   async function request(path = "", options = {}) {
     const response = await fetch(`${baseUrl}${path}`, {
