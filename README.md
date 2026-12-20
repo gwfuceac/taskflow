@@ -62,11 +62,11 @@ Se necesita Node.js 18 o posterior y npm.
    npx serve .
    ```
 
-   Abre la URL que indique `serve`. El cliente usa `http://localhost:3000/api/v1/tasks`; por tanto, el API debe estar iniciado para cargar o modificar tareas. Si se detiene, la interfaz presenta el error de conexión y conserva la página sin inventar datos.
+   Abre la URL que indique `serve`. El cliente usa `http://localhost:3000/api/tasks`; por tanto, el API debe estar iniciado para cargar o modificar tareas. Si se detiene, la interfaz presenta el error de conexión y conserva la página sin inventar datos.
 
 ## API REST
 
-Base URL: `http://localhost:3000/api/v1/tasks`
+Base URL: `http://localhost:3000/api/tasks`
 
 | Método | Ruta | Uso | Respuesta satisfactoria |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Base URL: `http://localhost:3000/api/v1/tasks`
 Ejemplo de creación:
 
 ```sh
-curl -X POST http://localhost:3000/api/v1/tasks \
+curl -X POST http://localhost:3000/api/tasks \
   -H "Content-Type: application/json" \
   -d "{\"text\":\"Preparar demo\",\"priority\":\"high\"}"
 ```
@@ -117,7 +117,7 @@ Express procesa las peticiones en el orden declarado en `server/src/index.js`:
 
 1. `cors()` permite que el frontend estático en otro origen acceda al API.
 2. `express.json()` convierte cuerpos JSON en `req.body`.
-3. `/api/v1/tasks` delega cada verbo y ruta al router de tareas.
+3. `/api/tasks` delega cada verbo y ruta al router de tareas.
 4. El middleware final de cuatro argumentos centraliza los errores: traduce `NOT_FOUND` a `404`, rechaza JSON mal formado y órdenes inválidos como `400`, y registra fallos inesperados con `console.error` antes de responder `500` genérico.
 
 Los controladores validan la entrada y traducen HTTP; los servicios contienen la lógica y mutan el array en memoria. El cliente concentra `fetch` y la interpretación de errores en `src/api/client.js`; `script.js` representa los estados de carga, éxito y fallo sin acceder directamente a almacenamiento local.

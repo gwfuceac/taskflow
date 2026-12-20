@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const baseUrl = window.TASKFLOW_API_URL || "http://localhost:3000/api/v1/tasks";
+  const baseUrl = window.TASKFLOW_API_URL || "http://localhost:3000/api/tasks";
 
   async function request(path = "", options = {}) {
     const response = await fetch(`${baseUrl}${path}`, {

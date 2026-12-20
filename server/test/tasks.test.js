@@ -12,7 +12,7 @@ let baseUrl;
 before(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
-  baseUrl = `http://127.0.0.1:${server.address().port}/api/v1/tasks`;
+  baseUrl = `http://127.0.0.1:${server.address().port}/api/tasks`;
 });
 
 after(async () => {
