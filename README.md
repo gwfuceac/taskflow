@@ -69,14 +69,14 @@ Para una web estática en otro origen, establece `window.TASKFLOW_API_URL` antes
 
 Base URL: `http://localhost:3000/api/tasks`
 
-| Método | Ruta | Uso | Respuesta satisfactoria | Tecnologías |
+| Tecnologías | Método | Ruta | Uso | Respuesta satisfactoria |
 |---|---|---|---|---|
-| `GET` | `/` | Obtener todas las tareas | `200` y array JSON | JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON |
-| `POST` | `/` | Crear una tarea | `201` y la tarea creada | JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON |
-| `PATCH` | `/:id` | Cambiar `text`, `priority` o `done` | `200` y la tarea actualizada | JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON |
-| `PUT` | `/order` | Guardar el orden completo de las tareas | `200` y array ordenado | JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON |
-| `DELETE` | `/completed` | Borrar las tareas completadas | `204` | JavaScript vanilla (`fetch`), Node.js + Express, HTTP (sin cuerpo de respuesta) |
-| `DELETE` | `/:id` | Borrar una tarea | `204` | JavaScript vanilla (`fetch`), Node.js + Express, HTTP (sin cuerpo de respuesta) |
+| JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON | `GET` | `/` | Obtener todas las tareas | `200` y array JSON |
+| JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON | `POST` | `/` | Crear una tarea | `201` y la tarea creada |
+| JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON | `PATCH` | `/:id` | Cambiar `text`, `priority` o `done` | `200` y la tarea actualizada |
+| JavaScript vanilla (`fetch`), Node.js + Express, HTTP/JSON | `PUT` | `/order` | Guardar el orden completo de las tareas | `200` y array ordenado |
+| JavaScript vanilla (`fetch`), Node.js + Express, HTTP (sin cuerpo de respuesta) | `DELETE` | `/completed` | Borrar las tareas completadas | `204` |
+| JavaScript vanilla (`fetch`), Node.js + Express, HTTP (sin cuerpo de respuesta) | `DELETE` | `/:id` | Borrar una tarea | `204` |
 
 Ejemplo de creación:
 
