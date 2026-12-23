@@ -33,7 +33,15 @@ taskflow/
 └── docs/backend-api.md        # Referencia de herramientas y decisiones
 ```
 
-La API devuelve tareas con el formato `{ "id", "text", "priority", "done", "createdAt" }`. Los datos viven en un array de memoria: se pierden al reiniciar el proceso y no se comparten entre instancias. Esta persistencia simulada es intencional para el laboratorio.
+### Frontend
+
+El frontend vive en `server/public/` y no necesita un framework ni un paso de compilación: `index.html` define la página, `style.css` sus estilos y `script.js` la interfaz y sus interacciones. `src/api/client.js` centraliza las llamadas con `fetch`, de modo que la interfaz no construye peticiones HTTP por su cuenta. En local apunta a `http://localhost:3000/api/tasks`; en despliegue usa `/api/tasks` en el mismo origen. Si se aloja el frontend en otro origen, se puede configurar `window.TASKFLOW_API_URL` antes de cargar el cliente.
+
+### Backend
+
+El backend vive en `server/src/` y se ejecuta con Node.js y Express. `src/index.js` configura CORS, el análisis de cuerpos JSON y la ruta `/api/tasks`; las rutas envían cada petición a los controladores, que validan los datos y delegan las operaciones del dominio a los servicios. Los controladores devuelven respuestas HTTP con JSON, excepto las operaciones de borrado satisfactorias, que responden `204` sin cuerpo.
+
+El cliente envía las acciones de la interfaz al API con `fetch`; Express las procesa y devuelve el resultado para que la página actualice su estado. En local, el mismo servidor Express sirve los archivos de `public/` y el API, por lo que solo hace falta iniciar un proceso. La API devuelve tareas con el formato `{ "id", "text", "priority", "done", "createdAt" }`. Los datos viven en un array en memoria: se pierden al reiniciar el proceso y no se comparten entre instancias. Esta persistencia simulada es intencional para el laboratorio; no es almacenamiento duradero para producción.
 
 ## Requisitos y puesta en marcha
 
@@ -61,9 +69,15 @@ La página raíz carga el frontend estático y `/api/tasks` expone el API. No ha
 
 ## Despliegue en Vercel
 
-Configura el **Root Directory** del proyecto como `server`, que contiene `package.json`, `src/index.js` y la carpeta estática `public/`. En **Settings → Environment Variables**, define `PORT=3000` para Production y Preview, y vuelve a desplegar. Vercel sirve `public/index.html` en `/` y el cliente usa automáticamente el mismo origen para llamar a `/api/tasks`. La variable local `server/.env` no se sube a Vercel.
+Para replicar el despliegue desde GitHub:
 
-Para una web estática en otro origen, establece `window.TASKFLOW_API_URL` antes de cargar `src/api/client.js` con la URL base completa del API, por ejemplo `https://api.ejemplo.com/api/tasks`.
+1. En Vercel, importa el repositorio `gwfuceac/taskflow` como un proyecto nuevo o conéctalo al proyecto existente.
+2. En los ajustes del proyecto, configura **Root Directory** como `server`. Ahí están `package.json`, `src/index.js` y `public/`. Vercel detecta Express; no hace falta definir un comando de build ni un directorio de salida.
+3. En **Settings → Environment Variables**, crea `PORT` con el valor `3000` para los entornos **Production** y **Preview**. La aplicación valida que esta variable exista al arrancar. Guarda los cambios.
+4. Despliega el proyecto. Vercel ejecuta la aplicación Express exportada desde `src/index.js` como una función y sirve los archivos estáticos de `public/`; no se necesita desplegar el frontend por separado.
+5. Abre la URL del despliegue: `/` debe mostrar la aplicación y `/api/tasks` debe responder con un array JSON. El cliente usa automáticamente el mismo origen para llamar al API. Al conectar Git, los cambios en ramas de trabajo generan despliegues Preview y los cambios en la rama de producción generan el despliegue de Production.
+
+La variable local `server/.env` no se sube a Vercel; configura las variables en los ajustes del proyecto. El API mantiene sus tareas en memoria, así que los datos no son permanentes y pueden no compartirse entre instancias o despliegues. Para una web estática en otro origen, establece `window.TASKFLOW_API_URL` antes de cargar `src/api/client.js` con la URL base completa del API, por ejemplo `https://api.ejemplo.com/api/tasks`; CORS ya está habilitado en Express.
 
 ## API REST
 
